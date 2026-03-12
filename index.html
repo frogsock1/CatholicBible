@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Bible Reader</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <script>
+            (function () {
+                const savedTheme = localStorage.getItem("bible-theme");
+                if (savedTheme === "dark") {
+                    document.documentElement.classList.add("dark-mode");
+                }
+                const savedSize =
+                    localStorage.getItem("bible-font-size") || "1.1";
+                document.documentElement.style.setProperty(
+                    "--font-size",
+                    savedSize + "rem",
+                );
+            })();
+        </script>
+        <style>
+            :root {
+                --bg-color: #f5f0e8;
+                --bg-deep: #ede5d0;
+                --text-color: #1a1208;
+                --header-bg: rgba(245, 240, 232, 0.92);
+                --border-color: #c9a84c;
+                --border-subtle: #d4b96a44;
+                --accent-color: #8b6914;
+                --accent-bright: #c9a84c;
+                --accent-glow: #e0c46a;
+                --highlight-bg: rgba(201, 168, 76, 0.25);
+                --font-size: 1.1rem;
+                --btn-hover: rgba(201, 168, 76, 0.15);
+                --glass-bg: rgba(245, 240, 232, 0.55);
+                --glass-border: rgba(201, 168, 76, 0.3);
+                --glass-shadow: rgba(139, 105, 20, 0.12);
+                --glass-inner-border: rgba(255, 255, 255, 0.6);
+                --panel-glow: rgba(0, 0, 0, 0.22);
+                --panel-glow-wide: rgba(0, 0, 0, 0.11);
+            }
+
+            html.dark-mode {
+                --bg-color: #09070f;
+                --bg-deep: #0d0a18;
+                --text-color: #e8dfc0;
+                --header-bg: rgba(9, 7, 15, 0.92);
+                --border-color: #c9a84c;
+                --border-subtle: #c9a84c33;
+                --accent-color: #c9a84c;
+                --accent-bright: #e0c46a;
+                --accent-glow: #f0d890;
+                --highlight-bg: rgba(201, 168, 76, 0.18);
+                --glass-bg: rgba(9, 7, 15, 0.45);
+                --glass-border: rgba(201, 168, 76, 0.18);
+                --glass-shadow: rgba(0, 0, 0, 0.4);
+                --glass-inner-border: rgba(201, 168, 76, 0.12);
+                --panel-glow: rgba(201, 168, 76, 0.13);
+                --panel-glow-wide: rgba(160, 120, 40, 0.06);
+                --btn-hover: rgba(201, 168, 76, 0.1);
+                --shadow-color: rgba(201, 168, 76, 0.12);
+                --header-shadow: rgba(201, 168, 76, 0.08);
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: "EB Garamond", Georgia, serif;
+                background-color: var(--bg-color);
+                color: var(--text-color);
+                transition:
+                    background-color 0.4s,
+                    color 0.4s;
+                line-height: 1.85;
+                min-height: 100vh;
+                position: relative;
+                overflow-x: hidden;
+            }
+
+            header {
+                background-color: var(--header-bg);
+                border-bottom: 1px solid var(--border-color);
+                padding: 0.85rem 1.75rem;
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                box-shadow:
+                    0 2px 24px var(--header-shadow),
+                    0 0 0 1px var(--border-subtle);
+                font-family: "Cinzel", serif;
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+
+            /* gold shimmer line at top of header */
+            header::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--accent-bright),
+                    var(--accent-glow),
+                    var(--accent-bright),
+                    transparent
+                );
+                opacity: 0.7;
+            }
+
+            .header-top {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .logo {
+                font-family: "Cinzel Decorative", serif;
+                font-size: 1.3rem;
+                font-weight: 700;
+                color: var(--accent-bright);
+                white-space: nowrap;
+                letter-spacing: 0.08em;
+                text-shadow:
+                    0 0 20px rgba(201, 168, 76, 0.4),
+                    0 1px 0 rgba(0, 0, 0, 0.2);
+            }
+
+            .search-container {
+                display: flex;
+                gap: 0.3rem;
+                flex-grow: 1;
+            }
+
+            input[type="text"],
+            select {
+                padding: 0.5rem 0.75rem;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                background: var(--bg-color);
+                color: var(--text-color);
+                font-size: 0.85rem;
+                font-family: "Cinzel", serif;
+                letter-spacing: 0.03em;
+                outline: none;
+                transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+            }
+
+            input[type="text"]:focus,
+            select:focus {
+                border-color: var(--accent-bright);
+                box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.2);
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+
+            #versionSelect {
+                font-weight: 600;
+                border-color: var(--accent-bright);
+                color: var(--accent-color);
+            }
+
+            .controls {
+                display: flex;
+                gap: 0.4rem;
+            }
+
+            .header-nav {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 0.6rem;
+                border-top: 1px solid var(--border-subtle);
+                padding-top: 0.75rem;
+            }
+
+            .nav-btn {
+                min-width: 130px;
+                font-weight: 600;
+                border-color: var(--accent-bright);
+                color: var(--accent-color);
+                letter-spacing: 0.04em;
+                font-size: 0.8rem;
+            }
+
+            .dropdown-group {
+                display: flex;
+                gap: 0.3rem;
+            }
+
+            button {
+                padding: 0.5rem 0.85rem;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                background: transparent;
+                color: var(--text-color);
+                cursor: pointer;
+                transition: all 0.2s;
+                font-family: "Cinzel", serif;
+                font-size: 0.82rem;
+                letter-spacing: 0.04em;
+                position: relative;
+                overflow: hidden;
+            }
+
+            button::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    135deg,
+                    rgba(201, 168, 76, 0.08),
+                    transparent
+                );
+                opacity: 0;
+                transition: opacity 0.2s;
+            }
+
+            button:hover:not(:disabled)::before {
+                opacity: 1;
+            }
+
+            button:hover:not(:disabled) {
+                background: var(--btn-hover);
+                border-color: var(--accent-bright);
+                color: var(--accent-bright);
+                box-shadow: 0 0 12px rgba(201, 168, 76, 0.15);
+            }
+
+            button:disabled {
+                opacity: 0.3;
+                cursor: not-allowed;
+            }
+
+            /* font size buttons */
+            button:not(.nav-btn) {
+                font-family: "EB Garamond", serif;
+            }
+
+            /* ── Main Content ─────────────────────────────────── */
+            main {
+                max-width: 820px;
+                margin: 2.5rem auto;
+                padding: 0 2rem;
+                font-size: var(--font-size);
+                position: relative;
+                z-index: 1;
+            }
+
+            #reader-content {
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                border-radius: 10px;
+                padding: 2.5rem 3rem;
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                box-shadow:
+                    0 0 60px 10px var(--panel-glow),
+                    0 0 120px 30px var(--panel-glow-wide),
+                    inset 0 1px 0 var(--glass-inner-border);
+                position: relative;
+            }
+
+            #reader-content h2 {
+                font-family: "Cinzel Decorative", serif;
+                text-align: center;
+                margin-bottom: 2rem;
+                color: var(--accent-bright);
+                font-size: 1.5em;
+                letter-spacing: 0.1em;
+                text-shadow: 0 0 30px rgba(201, 168, 76, 0.3);
+                position: relative;
+            }
+
+            #reader-content h2::after {
+                content: "";
+                display: block;
+                width: 60%;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--accent-bright),
+                    transparent
+                );
+                margin: 0.6rem auto 0;
+                opacity: 0.6;
+            }
+
+            .verse {
+                display: block;
+                margin-bottom: 0.85rem;
+                padding-left: 2.2rem;
+                text-indent: -2rem;
+                scroll-margin-top: 175px;
+            }
+
+            .verse-num {
+                font-family: "Cinzel", serif;
+                font-size: 0.68em;
+                font-weight: 600;
+                color: var(--accent-bright);
+                margin-right: 0.5rem;
+                display: inline-block;
+                min-width: 1.4rem;
+                text-align: right;
+                letter-spacing: 0.02em;
+                vertical-align: 0.1em;
+                opacity: 0.85;
+            }
+
+            .highlight-persist {
+                background-color: var(--highlight-bg);
+                border-radius: 3px;
+                box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.2);
+            }
+
+            @media (max-width: 750px) {
+                .header-top {
+                    flex-wrap: wrap;
+                }
+                .search-container {
+                    order: 3;
+                    width: 100%;
+                }
+                .nav-btn {
+                    min-width: auto;
+                    flex: 1;
+                    font-size: 0.72rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <div class="logo">✦ Scriptura</div>
+                <select id="versionSelect" onchange="changeVersion()">
+                    <option value="cpdv.json">CPDV</option>
+                    <option value="dr.json">Douay-Rheims</option>
+                </select>
+                <div class="search-container">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search — e.g. John 3:16"
+                        onkeypress="handleEnter(event)"
+                    />
+                    <button onclick="handleSearch()">Search</button>
+                </div>
+                <div class="controls">
+                    <button
+                        onclick="changeFontSize(-0.1)"
+                        title="Decrease font"
+                    >
+                        A−
+                    </button>
+                    <button onclick="changeFontSize(0.1)" title="Increase font">
+                        A+
+                    </button>
+                    <button onclick="toggleTheme()" id="themeBtn">☽</button>
+                </div>
+            </div>
+
+            <div class="header-nav">
+                <button
+                    id="prevBtn"
+                    class="nav-btn"
+                    onclick="goToPrev()"
+                ></button>
+                <div class="dropdown-group">
+                    <select id="bookSelect" onchange="onBookChange()"></select>
+                    <select
+                        id="chapterSelect"
+                        onchange="onChapterChange()"
+                    ></select>
+                    <select
+                        id="verseSelect"
+                        onchange="navigateFromDropdown()"
+                    ></select>
+                </div>
+                <button
+                    id="nextBtn"
+                    class="nav-btn"
+                    onclick="goToNext()"
+                ></button>
+            </div>
+        </header>
+
+        <main>
+            <div id="reader-content"></div>
+        </main>
+
+        <script>
+            /* ── Bible Reader Logic ──────────────────────────────────── */
+            let bibleData = {};
+            let bookNames = [];
+            let currentBook = localStorage.getItem("bible-book") || "";
+            let currentChapter = localStorage.getItem("bible-chapter") || "";
+            let currentVersion =
+                localStorage.getItem("bible-version") || "cpdv.json";
+            let baseFontSize =
+                parseFloat(localStorage.getItem("bible-font-size")) || 1.1;
+
+            let prevTarget = null;
+            let nextTarget = null;
+
+            document.addEventListener("mousedown", () => {
+                document
+                    .querySelectorAll(".highlight-persist")
+                    .forEach((el) => el.classList.remove("highlight-persist"));
+            });
+
+            async function loadBibleData(filename) {
+                try {
+                    const response = await fetch(filename);
+                    if (!response.ok) throw new Error("File not found");
+                    bibleData = await response.json();
+                    bookNames = Object.keys(bibleData);
+                    document.getElementById("versionSelect").value = filename;
+                    currentVersion = filename;
+                    localStorage.setItem("bible-version", filename);
+                    const targetBook =
+                        currentBook && bibleData[currentBook]
+                            ? currentBook
+                            : bookNames[0];
+                    const targetChap =
+                        currentChapter && bibleData[targetBook][currentChapter]
+                            ? currentChapter
+                            : "1";
+                    populateDropdowns();
+                    renderChapter(targetBook, targetChap);
+                } catch (e) {
+                    console.error("Error loading version:", e);
+                    if (filename !== "cpdv.json") loadBibleData("cpdv.json");
+                }
+            }
+
+            function changeVersion() {
+                const filename = document.getElementById("versionSelect").value;
+                loadBibleData(filename);
+            }
+
+            function renderChapter(book, chapter, versesToHighlight = []) {
+                if (!bibleData[book] || !bibleData[book][chapter]) return;
+                currentBook = book;
+                currentChapter = chapter;
+                localStorage.setItem("bible-book", book);
+                localStorage.setItem("bible-chapter", chapter);
+                syncDropdowns();
+                updateNavButtons();
+
+                const container = document.getElementById("reader-content");
+                container.innerHTML = `<h2>${book} · ${chapter}</h2>`;
+
+                const verses = bibleData[book][chapter];
+                for (let v in verses) {
+                    const span = document.createElement("span");
+                    span.className = "verse";
+                    span.id = `v${v}`;
+                    span.innerHTML = `<span class="verse-num">${v}</span><span class="verse-text">${verses[v]}</span>`;
+                    container.appendChild(span);
+                }
+
+                // resize canvas to new content height
+                setTimeout(() => resizeCanvas(), 50);
+
+                if (versesToHighlight.length > 0) {
+                    setTimeout(() => {
+                        const firstVerseEl = document.getElementById(
+                            `v${versesToHighlight[0]}`,
+                        );
+                        if (firstVerseEl)
+                            firstVerseEl.scrollIntoView({
+                                behavior: "smooth",
+                                block: "start",
+                            });
+                        versesToHighlight.forEach((v) => {
+                            const el = document.getElementById(`v${v}`);
+                            if (el)
+                                el.querySelector(".verse-text").classList.add(
+                                    "highlight-persist",
+                                );
+                        });
+                    }, 100);
+                } else {
+                    window.scrollTo(0, 0);
+                }
+            }
+
+            function updateNavButtons() {
+                const bIdx = bookNames.indexOf(currentBook);
+                const chapters = Object.keys(bibleData[currentBook])
+                    .map(Number)
+                    .sort((a, b) => a - b);
+                const cIdx = chapters.indexOf(Number(currentChapter));
+
+                prevTarget =
+                    cIdx > 0
+                        ? {
+                              book: currentBook,
+                              chapter: chapters[cIdx - 1].toString(),
+                          }
+                        : bIdx > 0
+                          ? {
+                                book: bookNames[bIdx - 1],
+                                chapter: Math.max(
+                                    ...Object.keys(
+                                        bibleData[bookNames[bIdx - 1]],
+                                    ).map(Number),
+                                ).toString(),
+                            }
+                          : null;
+
+                nextTarget =
+                    cIdx < chapters.length - 1
+                        ? {
+                              book: currentBook,
+                              chapter: chapters[cIdx + 1].toString(),
+                          }
+                        : bIdx < bookNames.length - 1
+                          ? { book: bookNames[bIdx + 1], chapter: "1" }
+                          : null;
+
+                const pb = document.getElementById("prevBtn");
+                const nb = document.getElementById("nextBtn");
+                pb.disabled = !prevTarget;
+                pb.innerHTML = prevTarget
+                    ? `&larr; ${prevTarget.book} ${prevTarget.chapter}`
+                    : "&larr; Start";
+                nb.disabled = !nextTarget;
+                nb.innerHTML = nextTarget
+                    ? `${nextTarget.book} ${nextTarget.chapter} &rarr;`
+                    : "End &rarr;";
+            }
+
+            function onBookChange() {
+                const b = document.getElementById("bookSelect").value;
+                updateChapterSelect();
+                renderChapter(b, "1");
+            }
+
+            function onChapterChange() {
+                const b = document.getElementById("bookSelect").value;
+                const c = document.getElementById("chapterSelect").value;
+                updateVerseSelect();
+                renderChapter(b, c);
+            }
+
+            function populateDropdowns() {
+                const bs = document.getElementById("bookSelect");
+                bs.innerHTML = "";
+                bookNames.forEach((b) => bs.options.add(new Option(b, b)));
+                updateChapterSelect();
+            }
+
+            function updateChapterSelect() {
+                const b = document.getElementById("bookSelect").value;
+                const cs = document.getElementById("chapterSelect");
+                cs.innerHTML = "";
+                if (bibleData[b]) {
+                    Object.keys(bibleData[b])
+                        .sort((a, b) => a - b)
+                        .forEach((c) =>
+                            cs.options.add(new Option(`Ch ${c}`, c)),
+                        );
+                }
+                updateVerseSelect();
+            }
+
+            function updateVerseSelect() {
+                const b = document.getElementById("bookSelect").value;
+                const c = document.getElementById("chapterSelect").value;
+                const vs = document.getElementById("verseSelect");
+                vs.innerHTML = "<option value=''>Verse…</option>";
+                if (bibleData[b] && bibleData[b][c]) {
+                    Object.keys(bibleData[b][c])
+                        .sort((a, b) => a - b)
+                        .forEach((v) =>
+                            vs.options.add(new Option(`Ver ${v}`, v)),
+                        );
+                }
+            }
+
+            function syncDropdowns() {
+                document.getElementById("bookSelect").value = currentBook;
+                updateChapterSelect();
+                document.getElementById("chapterSelect").value = currentChapter;
+                updateVerseSelect();
+            }
+
+            function navigateFromDropdown() {
+                const b = document.getElementById("bookSelect").value;
+                const c = document.getElementById("chapterSelect").value;
+                const v = document.getElementById("verseSelect").value;
+                if (v) renderChapter(b, c, [v]);
+            }
+
+            function handleSearch() {
+                const query = document
+                    .getElementById("searchInput")
+                    .value.trim();
+                const regex =
+                    /^(\d?\s*[a-zA-Z\s]+?)(?:\s+(\d+)(?:\s*:\s*(\d+)(?:\s*-\s*(\d+))?)?)?$/i;
+                const match = query.match(regex);
+                if (!match) return;
+                const actualBook = bookNames.find(
+                    (b) => b.toLowerCase() === match[1].trim().toLowerCase(),
+                );
+                if (!actualBook) return;
+                const searchChapter = match[2] || "1";
+                let highlightVerses = [];
+                if (match[3]) {
+                    const start = parseInt(match[3]);
+                    const end = match[4] ? parseInt(match[4]) : start;
+                    for (let i = start; i <= end; i++)
+                        highlightVerses.push(i.toString());
+                }
+                renderChapter(actualBook, searchChapter, highlightVerses);
+            }
+
+            function goToPrev() {
+                if (prevTarget)
+                    renderChapter(prevTarget.book, prevTarget.chapter);
+            }
+            function goToNext() {
+                if (nextTarget)
+                    renderChapter(nextTarget.book, nextTarget.chapter);
+            }
+            function handleEnter(e) {
+                if (e.key === "Enter") handleSearch();
+            }
+
+            function changeFontSize(d) {
+                baseFontSize = Math.max(0.8, Math.min(baseFontSize + d, 2.5));
+                document.documentElement.style.setProperty(
+                    "--font-size",
+                    baseFontSize + "rem",
+                );
+                localStorage.setItem("bible-font-size", baseFontSize);
+            }
+
+            function toggleTheme() {
+                const isDark =
+                    document.documentElement.classList.toggle("dark-mode");
+                localStorage.setItem("bible-theme", isDark ? "dark" : "light");
+                document.getElementById("themeBtn").innerText = isDark
+                    ? "☀"
+                    : "☽";
+            }
+
+            window.onload = () => {
+                const isDark =
+                    document.documentElement.classList.contains("dark-mode");
+                document.getElementById("themeBtn").innerText = isDark
+                    ? "☀"
+                    : "☽";
+                loadBibleData(currentVersion);
+            };
+        </script>
+    </body>
+</html>
