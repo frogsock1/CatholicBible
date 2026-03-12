@@ -38,11 +38,9 @@
                 --btn-hover: rgba(201, 168, 76, 0.15);
                 --glass-bg: rgba(245, 240, 232, 0.55);
                 --glass-border: rgba(201, 168, 76, 0.3);
-                --glass-shadow: rgba(139, 105, 20, 0.12);
                 --glass-inner-border: rgba(255, 255, 255, 0.6);
                 --panel-glow: rgba(0, 0, 0, 0.22);
                 --panel-glow-wide: rgba(0, 0, 0, 0.11);
-
                 --panel-bg: rgba(250, 246, 236, 0.97);
                 --panel-border: rgba(201, 168, 76, 0.5);
                 --panel-shadow: rgba(100, 70, 10, 0.22);
@@ -66,14 +64,11 @@
                 --highlight-bg: rgba(201, 168, 76, 0.18);
                 --glass-bg: rgba(9, 7, 15, 0.45);
                 --glass-border: rgba(201, 168, 76, 0.18);
-                --glass-shadow: rgba(0, 0, 0, 0.4);
                 --glass-inner-border: rgba(201, 168, 76, 0.12);
                 --panel-glow: rgba(201, 168, 76, 0.13);
                 --panel-glow-wide: rgba(160, 120, 40, 0.06);
                 --btn-hover: rgba(201, 168, 76, 0.1);
-                --shadow-color: rgba(201, 168, 76, 0.12);
                 --header-shadow: rgba(201, 168, 76, 0.08);
-
                 --panel-bg: rgba(14, 11, 22, 0.98);
                 --panel-border: rgba(201, 168, 76, 0.35);
                 --panel-shadow: rgba(201, 168, 76, 0.12);
@@ -90,6 +85,15 @@
                 padding: 0;
             }
 
+            ::selection {
+                background: rgba(201, 168, 76, 0.35);
+                color: #5a3e00;
+            }
+            html.dark-mode ::selection {
+                background: rgba(201, 168, 76, 0.28);
+                color: #f0d890;
+            }
+
             body {
                 font-family: "EB Garamond", Georgia, serif;
                 background-color: var(--bg-color);
@@ -99,153 +103,143 @@
                     color 0.4s;
                 line-height: 1.85;
                 min-height: 100vh;
-                position: relative;
                 overflow-x: hidden;
             }
 
-            header {
-                background-color: var(--header-bg);
-                border-bottom: 1px solid var(--border-color);
-                padding: 0.85rem 1.75rem;
-                position: sticky;
-                top: 0;
+            /* ── Floating nav ────────────────────────────────────── */
+            /* Top center navigator */
+            .floating-nav-top {
+                height: 3rem;
+                position: fixed;
+                top: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
                 z-index: 1000;
-                box-shadow:
-                    0 2px 24px var(--header-shadow, rgba(0, 0, 0, 0.08)),
-                    0 0 0 1px var(--border-subtle);
+                border-radius: var(--panel-radius);
+                padding: 0.35rem 1.1rem;
                 font-family: "Cinzel", serif;
-                display: flex;
-                flex-direction: column;
-                gap: 0.75rem;
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
+                font-weight: 600;
+                background: var(--item-hover-bg);
+                border: 1px solid var(--panel-border);
+                color: var(--accent-color);
+                box-shadow: 0 8px 32px var(--panel-shadow);
+                backdrop-filter: blur(16px);
             }
 
-            header::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 2px;
-                background: linear-gradient(
-                    90deg,
-                    transparent,
-                    var(--accent-bright),
-                    var(--accent-glow),
-                    var(--accent-bright),
-                    transparent
-                );
+            /* Bottom center container */
+            .floating-nav-bottom {
+                position: fixed;
+                bottom: 2rem; /* distance from bottom edge */
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                gap: 3rem; /* space between buttons */
+                z-index: 1000;
+            }
+
+            /* Buttons inside */
+            .floating-nav-bottom button {
+                width: 3rem;
+                height: 3rem;
+                border-radius: 12px;
+                font-size: 1.2rem;
+                background: var(--item-hover-bg);
+                border: 1px solid var(--panel-border);
+                color: var(--accent-color);
+                box-shadow: 0 8px 32px var(--panel-shadow);
+                backdrop-filter: blur(16px);
+                cursor: pointer;
+                transition:
+                    background 0.2s ease,
+                    color 0.2s ease;
+            }
+
+            /* Arrow buttons as slim icon-only circles */
+            .floating-nav .nav-btn {
+                width: 2.1rem;
+                height: 2.1rem;
+                min-width: unset;
+                padding: 0;
+                border-radius: 6px;
+                border: none;
+                background: transparent;
+                font-size: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--accent-color);
+                transition:
+                    background 0.18s,
+                    color 0.18s;
+                flex-shrink: 0;
+            }
+
+            /* 1. Give the top caret the ability to rotate and animate */
+            .floating-nav-top .caret {
+                display: inline-block; /* Required for transform to work */
+                transition: transform 0.25s ease;
+                margin-left: 0.5rem;
+                font-size: 0.6rem;
                 opacity: 0.7;
             }
 
-            .header-top {
-                display: flex;
-                align-items: center;
-                gap: 1rem;
+            /* 2. Apply the rotation when the button has the .open class */
+            .floating-nav-top.open .caret {
+                transform: rotate(180deg);
             }
 
-            .logo {
-                font-family: "Cinzel Decorative", serif;
-                font-size: 1.3rem;
-                font-weight: 700;
+            .floating-nav .nav-btn:hover:not(:disabled) {
+                background: var(--item-hover-bg);
                 color: var(--accent-bright);
-                white-space: nowrap;
-                letter-spacing: 0.08em;
-                text-shadow:
-                    0 0 20px rgba(201, 168, 76, 0.4),
-                    0 1px 0 rgba(0, 0, 0, 0.2);
+                box-shadow: none;
+                border-color: transparent;
             }
 
-            .search-container {
-                display: flex;
-                gap: 0.3rem;
-                flex-grow: 1;
+            .floating-nav .nav-btn:disabled {
+                opacity: 0.25;
             }
 
-            input[type="text"],
-            select {
-                padding: 0.5rem 0.75rem;
-                border: 1px solid var(--border-color);
-                border-radius: 4px;
-                background: var(--bg-color);
-                color: var(--text-color);
-                font-size: 0.85rem;
+            /* Divider lines between arrow and center button */
+            .floating-nav .nav-divider {
+                width: 1px;
+                height: 1.4rem;
+                background: var(--border-color);
+                opacity: 0.35;
+                flex-shrink: 0;
+                margin: 0 0.1rem;
+            }
+
+            /* Center navigate button — pill inside pill */
+            #navigatorBtn {
                 font-family: "Cinzel", serif;
-                letter-spacing: 0.03em;
-                outline: none;
-                transition:
-                    border-color 0.2s,
-                    box-shadow 0.2s;
-            }
-
-            input[type="text"]:focus,
-            select:focus {
-                border-color: var(--accent-bright);
-                box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.2);
-            }
-
-            input[type="text"] {
-                width: 100%;
-            }
-
-            /* version select is now a custom button - hide the native select */
-            #versionSelect {
-                display: none;
-            }
-
-            #versionBtn {
                 font-weight: 600;
-                border-color: var(--accent-bright);
+                font-size: 0.78rem;
+                letter-spacing: 0.1em;
+                border: 1px solid var(--panel-border);
+                border-radius: 10px;
                 color: var(--accent-color);
-                font-size: 0.82rem;
+                padding: 0.38rem 1.1rem;
+                min-width: 120px;
+                justify-content: center;
+                background: var(--item-hover-bg);
+                transition:
+                    background 0.2s,
+                    color 0.2s,
+                    border-color 0.2s;
+                margin: 0 0.2rem;
             }
 
-            #versionBtn.open {
-                background: var(--btn-hover);
+            #navigatorBtn:hover:not(:disabled),
+            #navigatorBtn.open {
+                background: var(--item-active-bg);
                 border-color: var(--accent-bright);
                 color: var(--accent-bright);
-                box-shadow: 0 0 12px rgba(201, 168, 76, 0.15);
+                box-shadow: 0 0 16px rgba(201, 168, 76, 0.18);
             }
 
-            /* version panel: 1 column, slim */
-            .panel-grid.version-grid {
-                grid-template-columns: 1fr;
-                min-width: 180px;
-                max-height: 200px;
-            }
-
-            .controls {
-                display: flex;
-                gap: 0.4rem;
-            }
-
-            .header-nav {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 0.6rem;
-                border-top: 1px solid var(--border-subtle);
-                padding-top: 0.75rem;
-            }
-
-            .nav-btn {
-                min-width: 130px;
-                font-weight: 600;
-                border-color: var(--accent-bright);
-                color: var(--accent-color);
-                letter-spacing: 0.04em;
-                font-size: 0.8rem;
-            }
-
-            .dropdown-group {
-                display: flex;
-                gap: 0.3rem;
-                position: relative;
-            }
-
+            /* ── Buttons ────────────────────────────────────────── */
             button {
-                padding: 0.5rem 0.85rem;
+                padding: 0.48rem 0.85rem;
                 border: 1px solid var(--border-color);
                 border-radius: 4px;
                 background: transparent;
@@ -275,24 +269,20 @@
             button:hover:not(:disabled)::before {
                 opacity: 1;
             }
-
             button:hover:not(:disabled) {
                 background: var(--btn-hover);
                 border-color: var(--accent-bright);
                 color: var(--accent-bright);
                 box-shadow: 0 0 12px rgba(201, 168, 76, 0.15);
             }
-
             button:disabled {
                 opacity: 0.3;
                 cursor: not-allowed;
             }
-
             button:not(.nav-btn):not(.custom-select-btn) {
                 font-family: "EB Garamond", serif;
             }
 
-            /* ── Custom Select Buttons ──────────────────────────── */
             .custom-select-btn {
                 font-family: "Cinzel", serif;
                 font-size: 0.82rem;
@@ -302,13 +292,12 @@
                 background: transparent;
                 color: var(--text-color);
                 cursor: pointer;
-                padding: 0.5rem 0.9rem 0.5rem 0.75rem;
+                padding: 0.48rem 0.9rem 0.48rem 0.75rem;
                 display: flex;
                 align-items: center;
                 gap: 0.5rem;
                 white-space: nowrap;
                 transition: all 0.2s;
-                position: relative;
                 overflow: visible;
             }
 
@@ -332,18 +321,75 @@
                 box-shadow: 0 0 12px rgba(201, 168, 76, 0.15);
             }
 
-            /* ── Dropdown Panel ─────────────────────────────────── */
+            #navigatorBtn {
+                font-weight: 600;
+                border-color: var(--accent-bright);
+                color: var(--accent-color);
+                font-size: 1rem;
+                letter-spacing: 0.06em;
+                white-space: nowrap; /* Prevent text wrapping */
+                min-width: 130px;
+                justify-content: center;
+            }
+
+            /* ── Theme ripple ───────────────────────────────────── */
+            #theme-ripple {
+                position: fixed;
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 9999;
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            #theme-ripple.expanding {
+                animation: theme-ripple-expand 0.7s
+                    cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            }
+
+            @keyframes theme-ripple-expand {
+                0% {
+                    transform: scale(0);
+                    opacity: 0.55;
+                }
+                60% {
+                    opacity: 0.3;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+
+            #themeBtn.flash {
+                animation: btn-flash 0.35s ease forwards;
+            }
+
+            @keyframes btn-flash {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+                }
+                40% {
+                    box-shadow: 0 0 0 8px rgba(201, 168, 76, 0.45);
+                    color: var(--accent-glow);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+                }
+            }
+
+            /* ── Panel overlay ──────────────────────────────────── */
             .panel-overlay {
                 display: none;
                 position: fixed;
                 inset: 0;
                 z-index: 1998;
             }
-
             .panel-overlay.visible {
                 display: block;
             }
 
+            /* ── Custom panel base ──────────────────────────────── */
             .custom-panel {
                 position: fixed;
                 z-index: 1999;
@@ -371,7 +417,6 @@
                 pointer-events: all;
             }
 
-            /* decorative top bar */
             .custom-panel::before {
                 content: "";
                 display: block;
@@ -385,6 +430,14 @@
                     transparent
                 );
                 opacity: 0.8;
+            }
+
+            /* Sub-panels float above the navigator panel */
+            #bookPanel,
+            #chapterPanel,
+            #versePanel,
+            #versionPanel {
+                z-index: 2000;
             }
 
             .panel-header {
@@ -436,22 +489,36 @@
                 max-height: 480px;
             }
 
-            /* Book panel: 3 columns */
             .panel-grid.book-grid {
                 grid-template-columns: repeat(3, 1fr);
                 min-width: 560px;
             }
-
-            /* Chapter panel: 7 columns of numbers */
             .panel-grid.chapter-grid {
                 grid-template-columns: repeat(7, 1fr);
                 min-width: 340px;
             }
-
-            /* Verse panel: 7 columns of numbers */
             .panel-grid.verse-grid {
                 grid-template-columns: repeat(7, 1fr);
                 min-width: 340px;
+            }
+            .panel-grid.version-grid {
+                grid-template-columns: 1fr;
+                min-width: 180px;
+                max-height: 200px;
+            }
+
+            .panel-grid::-webkit-scrollbar {
+                width: 6px;
+            }
+            .panel-grid::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .panel-grid::-webkit-scrollbar-thumb {
+                background: rgba(201, 168, 76, 0.3);
+                border-radius: 3px;
+            }
+            .panel-grid::-webkit-scrollbar-thumb:hover {
+                background: rgba(201, 168, 76, 0.55);
             }
 
             .grid-item {
@@ -473,6 +540,11 @@
                 word-break: break-word;
             }
 
+            .book-grid .grid-item {
+                font-size: clamp(0.7rem, 1.1vw, 0.95rem);
+                white-space: nowrap;
+            }
+
             html.dark-mode .grid-item {
                 border-color: rgba(201, 168, 76, 0.12);
                 background: rgba(201, 168, 76, 0.04);
@@ -483,7 +555,6 @@
                 border-color: rgba(201, 168, 76, 0.45);
                 color: var(--accent-bright);
             }
-
             .grid-item.active {
                 background: var(--item-active-bg);
                 border-color: var(--accent-bright);
@@ -491,12 +562,10 @@
                 font-weight: 600;
                 box-shadow: 0 0 8px rgba(201, 168, 76, 0.15);
             }
-
             .grid-item.hidden {
                 display: none;
             }
 
-            /* ── Testament section labels ──────────────────────── */
             .testament-label {
                 grid-column: 1 / -1;
                 display: flex;
@@ -505,7 +574,6 @@
                 padding: 0.5rem 0.25rem 0.3rem;
                 margin-top: 0.2rem;
             }
-
             .testament-label:first-child {
                 margin-top: 0;
                 padding-top: 0.15rem;
@@ -532,25 +600,134 @@
                 );
             }
 
-            /* scrollbar styling */
-            .panel-grid::-webkit-scrollbar {
-                width: 6px;
-            }
-            .panel-grid::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            .panel-grid::-webkit-scrollbar-thumb {
-                background: rgba(201, 168, 76, 0.3);
-                border-radius: 3px;
-            }
-            .panel-grid::-webkit-scrollbar-thumb:hover {
-                background: rgba(201, 168, 76, 0.55);
+            /* ── Navigator panel body ───────────────────────────── */
+            .navigator-body {
+                padding: 1rem 1.1rem 1.1rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.8rem;
+                min-width: 440px;
             }
 
-            /* ── Main Content ──────────────────────────────────── */
+            .nav-search-row {
+                display: flex;
+                gap: 0.45rem;
+                align-items: center;
+            }
+
+            .nav-search-row input[type="text"] {
+                flex: 1;
+                padding: 0.5rem 0.75rem;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                background: var(--bg-color);
+                color: var(--text-color);
+                font-size: 0.85rem;
+                font-family: "Cinzel", serif;
+                letter-spacing: 0.03em;
+                outline: none;
+                transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+            }
+
+            .nav-search-row input[type="text"]:focus {
+                border-color: var(--accent-bright);
+                box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.2);
+            }
+
+            .nav-search-row button {
+                font-family: "EB Garamond", serif;
+                white-space: nowrap;
+            }
+
+            .navigator-divider {
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--border-color),
+                    transparent
+                );
+                opacity: 0.45;
+            }
+
+            .nav-selector-label {
+                font-family: "Cinzel", serif;
+                font-size: 0.68rem;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--text-color);
+                opacity: 0.85;
+                text-align: center;
+            }
+
+            .nav-selector-row {
+                display: flex;
+                gap: 0.45rem;
+            }
+
+            .nav-selector-row .custom-select-btn,
+            .floating-nav-top .caret {
+                flex: 1;
+                justify-content: center;
+                font-size: 0.8rem;
+            }
+
+            /* ── Nav settings row ───────────────────────────────── */
+            .nav-settings-row {
+                display: flex;
+                gap: 0.45rem;
+                align-items: center;
+            }
+
+            .nav-settings-version-btn {
+                flex: 1;
+                justify-content: center;
+                font-size: 0.8rem;
+            }
+
+            .nav-font-controls {
+                display: flex;
+                gap: 0.25rem;
+            }
+
+            .nav-font-btn {
+                font-family: "Cinzel", serif !important;
+                font-size: 0.82rem !important;
+                padding: 0.48rem 0.7rem !important;
+                min-width: unset;
+            }
+
+            .nav-theme-btn {
+                font-family: "EB Garamond", serif !important;
+                font-size: 1.05rem !important;
+                padding: 0.4rem 0.65rem !important;
+                min-width: unset;
+            }
+
+            /* ── Screen-safe panels ─────────────────────────────── */
+            .custom-panel {
+                max-width: calc(100vw - 32px);
+            }
+
+            .panel-grid.book-grid {
+                min-width: unset;
+                width: 100%;
+            }
+
+            .panel-grid.chapter-grid {
+                min-width: unset;
+                width: 100%;
+            }
+
+            .navigator-body {
+                min-width: unset;
+                width: 100%;
+            }
             main {
                 max-width: 820px;
-                margin: 2.5rem auto;
+                margin: 5rem auto 2.5rem;
                 padding: 0 2rem;
                 font-size: var(--font-size);
                 position: relative;
@@ -568,33 +745,6 @@
                     0 0 60px 10px var(--panel-glow),
                     0 0 120px 30px var(--panel-glow-wide),
                     inset 0 1px 0 var(--glass-inner-border);
-                position: relative;
-            }
-
-            #reader-content h2 {
-                font-family: "Cinzel Decorative", serif;
-                text-align: center;
-                margin-bottom: 2rem;
-                color: var(--accent-bright);
-                font-size: 1.5em;
-                letter-spacing: 0.1em;
-                text-shadow: 0 0 30px rgba(201, 168, 76, 0.3);
-                position: relative;
-            }
-
-            #reader-content h2::after {
-                content: "";
-                display: block;
-                width: 60%;
-                height: 1px;
-                background: linear-gradient(
-                    90deg,
-                    transparent,
-                    var(--accent-bright),
-                    transparent
-                );
-                margin: 0.6rem auto 0;
-                opacity: 0.6;
             }
 
             .verse {
@@ -602,7 +752,7 @@
                 margin-bottom: 0.85rem;
                 padding-left: 2.2rem;
                 text-indent: -2rem;
-                scroll-margin-top: 175px;
+                scroll-margin-top: 180px;
             }
 
             .verse-num {
@@ -625,79 +775,252 @@
                 box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.2);
             }
 
-            @media (max-width: 750px) {
-                .header-top {
-                    flex-wrap: wrap;
-                }
-                .search-container {
-                    order: 3;
-                    width: 100%;
-                }
-                .nav-btn {
-                    min-width: auto;
-                    flex: 1;
-                    font-size: 0.72rem;
-                }
-                .panel-grid.book-grid {
-                    grid-template-columns: repeat(2, 1fr);
-                    min-width: 280px;
-                }
-                .panel-grid.chapter-grid,
-                .panel-grid.verse-grid {
-                    grid-template-columns: repeat(5, 1fr);
-                    min-width: 200px;
-                }
+            /* Top left info button */
+            .floating-nav-left {
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 1000;
+                width: 2.8rem;
+                height: 2.8rem;
+                border-radius: 50%; /* Circular button */
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: "Cinzel", serif;
+                font-weight: 700;
+                font-size: 1.1rem;
+                background: var(--item-hover-bg);
+                border: 1px solid var(--panel-border);
+                color: var(--accent-color);
+                box-shadow: 0 8px 32px var(--panel-shadow);
+                backdrop-filter: blur(16px);
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .floating-nav-left:hover {
+                background: var(--item-active-bg);
+                border-color: var(--accent-bright);
+                color: var(--accent-bright);
+            }
+
+            .floating-nav-left.open {
+                border-color: var(--accent-bright);
+                box-shadow: 0 0 15px var(--panel-glow);
             }
         </style>
     </head>
     <body>
-        <header>
-            <div class="header-top">
-                <div class="logo">✦ Holy Bible ✦</div>
-                <select id="versionSelect" onchange="changeVersion()">
-                    <option value="cpdv.json">CPDV</option>
-                    <option value="dr.json">Douay-Rheims</option>
-                </select>
+        <div id="theme-ripple"></div>
+
+        <button
+            class="floating-nav-left"
+            id="infoBtn"
+            onclick="toggleInfoPanel(event)"
+        >
+            i
+        </button>
+
+        <div class="custom-panel" id="infoPanel">
+            <div class="panel-header">
+                <span class="panel-header-title">How to Use</span>
+            </div>
+
+            <div
+                class="panel-body"
+                style="
+                    padding: 1.5rem;
+                    max-width: 400px;
+                    max-height: 75vh;
+                    font-size: 0.95rem;
+                    line-height: 1.6;
+                    overflow-y: auto;
+                "
+            >
+                <!-- About -->
+                <section>
+                    <p><strong>About This Site</strong></p>
+                    <p style="margin-top: 0.4rem; opacity: 0.8">
+                        A Catholic Bible reader featuring the
+                        <strong>CPDV</strong> and
+                        <strong>Douay-Rheims</strong> translations.
+                    </p>
+                </section>
+
+                <hr
+                    style="
+                        margin: 1.2rem 0;
+                        border: none;
+                        border-top: 1px solid #ddd;
+                    "
+                />
+
+                <!-- Navigation -->
+                <section>
+                    <p><strong>Navigation</strong></p>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.2rem">
+                        <li>
+                            Click the <strong>Book Name</strong> at the top to
+                            open the Control Panel.
+                        </li>
+                        <li>
+                            Use the <strong>Dropdowns</strong> to switch Books,
+                            Chapters, or Verses.
+                            <br />
+                            <span style="opacity: 0.6"
+                                >Selecting a verse will jump to it and
+                                <span style="color: #c9a80c">highlight</span>
+                                it.</span
+                            >
+                        </li>
+                        <li>
+                            Use the <strong>Arrows</strong> at the bottom (or ←
+                            / → keys) to move between chapters.
+                        </li>
+                        <li>
+                            Press <strong>ESC</strong> or click outside the
+                            panel to close it.
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Search -->
+                <section style="margin-top: 1.2rem">
+                    <p><strong>Search Bar</strong></p>
+                    <p
+                        style="
+                            font-size: 0.85rem;
+                            opacity: 0.7;
+                            margin-bottom: 0.4rem;
+                        "
+                    >
+                        Type a reference and press <strong>Enter</strong> or
+                        click <strong>Search</strong>:
+                    </p>
+                    <ul style="padding-left: 1.2rem">
+                        <li>
+                            <strong>Book:</strong> "John"
+                            <span style="opacity: 0.6"
+                                >— goes to John Ch. 1</span
+                            >
+                        </li>
+                        <li>
+                            <strong>Chapter:</strong> "John 3"
+                            <span style="opacity: 0.6"
+                                >— goes to John Ch. 3</span
+                            >
+                        </li>
+                        <li>
+                            <strong>Verse / Range:</strong> "John 3:16" or "John
+                            3:1–10"
+                            <br />
+                            <span style="opacity: 0.6"
+                                >Goes to the verse(s) and
+                                <span style="color: #c9a80c">highlights</span>
+                                them.</span
+                            >
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Display & Tools -->
+                <section style="margin-top: 1.2rem">
+                    <p><strong>Display &amp; Tools</strong></p>
+                    <ul style="padding-left: 1.2rem">
+                        <li>
+                            <strong>Translation:</strong> Swap versions
+                            instantly via the dropdown.
+                        </li>
+                        <li>
+                            <strong>Appearance:</strong> Toggle
+                            <strong>Light / Dark</strong> mode with ☀ / ☽ and
+                            adjust <strong>Font Size</strong> with A− / A+.
+                        </li>
+                        <li>
+                            <strong>Clear highlights:</strong> Click anywhere on
+                            the page to remove verse highlights.
+                        </li>
+                    </ul>
+                </section>
+
+                <hr
+                    style="
+                        margin: 1.2rem 0;
+                        border: none;
+                        border-top: 1px solid #ddd;
+                    "
+                />
+
                 <button
                     class="custom-select-btn"
-                    id="versionBtn"
-                    onclick="togglePanel('version', event)"
+                    onclick="closeAllPanels()"
+                    style="
+                        width: 100%;
+                        height: 45px;
+                        font-family: &quot;Cinzel&quot;, serif;
+                        font-weight: 600;
+                        cursor: pointer;
+                    "
                 >
-                    <span id="versionLabel">CPDV</span>
-                    <span class="caret">▼</span>
+                    I UNDERSTAND
                 </button>
-                <div class="search-container">
+            </div>
+        </div>
+
+        <!-- Top center navigator -->
+        <button
+            class="floating-nav-top"
+            id="navigatorBtn"
+            onclick="toggleNavigator(event)"
+        >
+            <span id="navigatorBtnLabel">Control Panel</span>
+            <span class="caret">▼</span>
+        </button>
+
+        <!-- Bottom center nav buttons -->
+        <div class="floating-nav-bottom">
+            <button id="prevBtn" class="nav-btn" onclick="goToPrev()">←</button>
+            <button id="nextBtn" class="nav-btn" onclick="goToNext()">→</button>
+        </div>
+
+        <!-- Panel overlay -->
+        <div
+            class="panel-overlay"
+            id="panelOverlay"
+            onclick="closeAllPanels()"
+        ></div>
+
+        <!-- Navigator panel -->
+        <div class="custom-panel" id="navigatorPanel">
+            <div class="panel-header">
+                <span class="panel-header-title">Control Panel</span>
+                <span
+                    id="navigatorCurrentRef"
+                    style="
+                        font-family: &quot;Cinzel&quot;, serif;
+                        font-size: 0.78rem;
+                        color: var(--text-color);
+                        opacity: 1;
+                        letter-spacing: 0.06em;
+                    "
+                ></span>
+            </div>
+            <div class="navigator-body">
+                <div class="nav-search-row">
                     <input
                         type="text"
                         id="searchInput"
-                        placeholder="Search — e.g. John 3:16"
+                        placeholder="e.g. John 3:16"
                         onkeypress="handleEnter(event)"
                     />
                     <button onclick="handleSearch()">Search</button>
                 </div>
-                <div class="controls">
-                    <button
-                        onclick="changeFontSize(-0.1)"
-                        title="Decrease font"
-                    >
-                        A−
-                    </button>
-                    <button onclick="changeFontSize(0.1)" title="Increase font">
-                        A+
-                    </button>
-                    <button onclick="toggleTheme()" id="themeBtn">☽</button>
-                </div>
-            </div>
 
-            <div class="header-nav">
-                <button
-                    id="prevBtn"
-                    class="nav-btn"
-                    onclick="goToPrev()"
-                ></button>
+                <div class="navigator-divider"></div>
+                <div class="nav-selector-label">Go anywhere</div>
 
-                <div class="dropdown-group">
-                    <!-- Book trigger -->
+                <div class="nav-selector-row">
                     <button
                         class="custom-select-btn"
                         id="bookBtn"
@@ -706,7 +1029,6 @@
                         <span id="bookLabel">Book</span>
                         <span class="caret">▼</span>
                     </button>
-                    <!-- Chapter trigger -->
                     <button
                         class="custom-select-btn"
                         id="chapterBtn"
@@ -715,7 +1037,6 @@
                         <span id="chapterLabel">Chapter</span>
                         <span class="caret">▼</span>
                     </button>
-                    <!-- Verse trigger -->
                     <button
                         class="custom-select-btn"
                         id="verseBtn"
@@ -726,20 +1047,44 @@
                     </button>
                 </div>
 
-                <button
-                    id="nextBtn"
-                    class="nav-btn"
-                    onclick="goToNext()"
-                ></button>
-            </div>
-        </header>
+                <div class="navigator-divider"></div>
+                <div class="nav-selector-label">Display</div>
 
-        <!-- Panel overlay (closes panels on outside click) -->
-        <div
-            class="panel-overlay"
-            id="panelOverlay"
-            onclick="closeAllPanels()"
-        ></div>
+                <div class="nav-settings-row">
+                    <button
+                        class="custom-select-btn nav-settings-version-btn"
+                        id="versionBtnNav"
+                        onclick="togglePanel('version', event)"
+                    >
+                        <span id="versionLabelNav">CPDV</span>
+                        <span class="caret">▼</span>
+                    </button>
+                    <div class="nav-font-controls">
+                        <button
+                            onclick="changeFontSize(-0.1)"
+                            title="Decrease font"
+                            class="nav-font-btn"
+                        >
+                            A−
+                        </button>
+                        <button
+                            onclick="changeFontSize(0.1)"
+                            title="Increase font"
+                            class="nav-font-btn"
+                        >
+                            A+
+                        </button>
+                    </div>
+                    <button
+                        onclick="toggleTheme()"
+                        id="themeBtn"
+                        class="nav-theme-btn"
+                    >
+                        ☽
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <!-- Book Panel -->
         <div class="custom-panel" id="bookPanel">
@@ -775,7 +1120,7 @@
         <!-- Version Panel -->
         <div class="custom-panel" id="versionPanel">
             <div class="panel-header">
-                <span class="panel-header-title">Translation</span>
+                <span class="panel-header-title">Select translation</span>
             </div>
             <div class="panel-grid version-grid" id="versionGrid"></div>
         </div>
@@ -796,7 +1141,8 @@
                 parseFloat(localStorage.getItem("bible-font-size")) || 1.1;
             let prevTarget = null;
             let nextTarget = null;
-            let openPanel = null; // 'book' | 'chapter' | 'verse' | null
+            let openSubPanel = null; // 'book' | 'chapter' | 'verse' | 'version' | null
+            let navigatorOpen = false;
 
             /* ── Clear highlights on click ──────────────────────── */
             document.addEventListener("mousedown", () => {
@@ -805,46 +1151,74 @@
                     .forEach((el) => el.classList.remove("highlight-persist"));
             });
 
-            /* ── Panel open / close ─────────────────────────────── */
+            /* ── Panel positioning ──────────────────────────────── */
             function positionPanel(panelEl, btnEl) {
                 const btnRect = btnEl.getBoundingClientRect();
-                const panelW = panelEl.offsetWidth || 300;
                 const vw = window.innerWidth;
-
-                // center panel on the button's horizontal midpoint
-                const btnMid = btnRect.left + btnRect.width / 2;
-                let left = btnMid - panelW / 2;
-
-                // clamp so panel doesn't overflow viewport edges
-                if (left + panelW > vw - 8) left = vw - panelW - 8;
-                if (left < 8) left = 8;
-
+                const PADDING = 16;
+                const maxPanelW = vw - PADDING * 2;
+                // Cap panel width to screen
+                panelEl.style.maxWidth = maxPanelW + "px";
+                const panelW = Math.min(panelEl.offsetWidth || 300, maxPanelW);
+                let left = btnRect.left + btnRect.width / 2 - panelW / 2;
+                if (left + panelW > vw - PADDING) left = vw - panelW - PADDING;
+                if (left < PADDING) left = PADDING;
                 panelEl.style.top = btnRect.bottom + 6 + "px";
                 panelEl.style.left = left + "px";
             }
 
-            function openPanelEl(type, btnEl) {
-                const panelEl = document.getElementById(type + "Panel");
+            /* ── Navigator open / close ─────────────────────────── */
+            function toggleNavigator(event) {
+                event.stopPropagation();
+                if (navigatorOpen) {
+                    closeAllPanels();
+                    return;
+                }
+                closeVersionPanel(false);
+                navigatorOpen = true;
+                const panelEl = document.getElementById("navigatorPanel");
+                const btnEl = document.getElementById("navigatorBtn");
                 document
                     .getElementById("panelOverlay")
                     .classList.add("visible");
-                openPanel = type;
-
-                // mark button open
-                document
-                    .querySelectorAll(".custom-select-btn")
-                    .forEach((b) => b.classList.remove("open"));
                 btnEl.classList.add("open");
-
-                // show panel off-screen first to measure
                 panelEl.style.visibility = "hidden";
                 panelEl.style.display = "block";
                 positionPanel(panelEl, btnEl);
                 panelEl.style.visibility = "";
-                // trigger animation
                 requestAnimationFrame(() => panelEl.classList.add("open"));
+                setTimeout(
+                    () => document.getElementById("searchInput").focus(),
+                    120,
+                );
+            }
 
-                // focus search if book
+            /* ── Sub-panel helpers ──────────────────────────────── */
+            function openSubPanelEl(type) {
+                const panelEl = document.getElementById(type + "Panel");
+                const btnEl = document.getElementById(
+                    type === "version" ? "versionBtnNav" : type + "Btn",
+                );
+                openSubPanel = type;
+                ["book", "chapter", "verse", "version"].forEach((t) => {
+                    document
+                        .getElementById(t + "Btn")
+                        ?.classList.remove("open");
+                    document
+                        .getElementById(t + "BtnNav")
+                        ?.classList.remove("open");
+                });
+                btnEl.classList.add("open");
+                if (type === "version") {
+                    document
+                        .getElementById("versionBtnNav")
+                        ?.classList.add("open");
+                }
+                panelEl.style.visibility = "hidden";
+                panelEl.style.display = "block";
+                positionPanel(panelEl, btnEl);
+                panelEl.style.visibility = "";
+                requestAnimationFrame(() => panelEl.classList.add("open"));
                 if (type === "book") {
                     setTimeout(() => {
                         const s = document.getElementById("bookSearch");
@@ -853,40 +1227,96 @@
                         s.focus();
                     }, 80);
                 }
-
-                // scroll active item into view
                 setTimeout(() => {
                     const active = panelEl.querySelector(".grid-item.active");
                     if (active) active.scrollIntoView({ block: "nearest" });
                 }, 120);
             }
 
-            function closeAllPanels() {
-                ["book", "chapter", "verse", "version"].forEach((t) => {
-                    const p = document.getElementById(t + "Panel");
-                    p.classList.remove("open");
+            function closeSubPanels(updateOverlay = true) {
+                ["book", "chapter", "verse"].forEach((t) => {
+                    document
+                        .getElementById(t + "Panel")
+                        .classList.remove("open");
+                    document
+                        .getElementById(t + "Btn")
+                        ?.classList.remove("open");
                 });
+                openSubPanel = null;
+                if (updateOverlay && !navigatorOpen) {
+                    document
+                        .getElementById("panelOverlay")
+                        .classList.remove("visible");
+                }
+            }
+
+            function closeVersionPanel(updateOverlay = true) {
                 document
-                    .querySelectorAll(".custom-select-btn")
-                    .forEach((b) => b.classList.remove("open"));
+                    .getElementById("versionPanel")
+                    .classList.remove("open");
+                document
+                    .getElementById("versionBtnNav")
+                    .classList.remove("open");
+                if (updateOverlay && !navigatorOpen) {
+                    document
+                        .getElementById("panelOverlay")
+                        .classList.remove("visible");
+                }
+            }
+
+            function closeAllPanels() {
+                closeSubPanels(false);
+                closeVersionPanel(false);
+                document
+                    .getElementById("navigatorPanel")
+                    .classList.remove("open");
+                document
+                    .getElementById("navigatorBtn")
+                    .classList.remove("open");
+
+                document.getElementById("infoPanel").classList.remove("open");
+                document.getElementById("infoBtn").classList.remove("open");
+
                 document
                     .getElementById("panelOverlay")
                     .classList.remove("visible");
-                openPanel = null;
+                navigatorOpen = false;
             }
 
             function togglePanel(type, event) {
                 event.stopPropagation();
-                if (openPanel === type) {
-                    closeAllPanels();
-                    return;
-                }
-                closeAllPanels(); // close any open panel first
-                const btnEl = document.getElementById(type + "Btn");
-                openPanelEl(type, btnEl);
+                const panelEl = document.getElementById(type + "Panel");
+                const isAlreadyOpen = panelEl.classList.contains("open");
+                closeSubPanels(false);
+                closeVersionPanel(false);
+                if (!isAlreadyOpen) openSubPanelEl(type);
             }
 
-            /* ── Grid population ────────────────────────────────── */
+            function toggleInfoPanel(event) {
+                event.stopPropagation();
+                const panelEl = document.getElementById("infoPanel");
+                const btnEl = document.getElementById("infoBtn");
+
+                const isAlreadyOpen = panelEl.classList.contains("open");
+
+                closeAllPanels();
+
+                if (!isAlreadyOpen) {
+                    document
+                        .getElementById("panelOverlay")
+                        .classList.add("visible");
+                    btnEl.classList.add("open");
+                    panelEl.style.display = "block";
+                    panelEl.style.visibility = "hidden";
+
+                    positionPanel(panelEl, btnEl);
+
+                    panelEl.style.visibility = "";
+                    requestAnimationFrame(() => panelEl.classList.add("open"));
+                }
+            }
+
+            /* ── Grid builders ──────────────────────────────────── */
             const NT_FIRST_BOOK = "Matthew";
 
             function makeTestamentLabel(text, extraClass) {
@@ -903,27 +1333,22 @@
                 grid.innerHTML = "";
                 let ntIdx = bookNames.indexOf(NT_FIRST_BOOK);
                 if (ntIdx === -1) ntIdx = bookNames.length;
-
                 grid.appendChild(makeTestamentLabel("Old Testament"));
-
                 bookNames.forEach((b, i) => {
-                    if (i === ntIdx) {
+                    if (i === ntIdx)
                         grid.appendChild(
                             makeTestamentLabel(
                                 "New Testament",
                                 "new-testament",
                             ),
                         );
-                    }
                     const el = document.createElement("div");
                     el.className =
                         "grid-item" + (b === currentBook ? " active" : "");
                     el.dataset.value = b;
                     el.dataset.testament = i < ntIdx ? "ot" : "nt";
                     el.textContent = b;
-                    el.onclick = () => {
-                        selectBook(b);
-                    };
+                    el.onclick = () => selectBook(b);
                     grid.appendChild(el);
                 });
             }
@@ -932,43 +1357,34 @@
                 const grid = document.getElementById("chapterGrid");
                 grid.innerHTML = "";
                 if (!bibleData[currentBook]) return;
-                const chapters = Object.keys(bibleData[currentBook]).sort(
-                    (a, b) => +a - +b,
-                );
-                chapters.forEach((c) => {
-                    const el = document.createElement("div");
-                    el.className =
-                        "grid-item" + (c === currentChapter ? " active" : "");
-                    el.dataset.value = c;
-                    el.textContent = c;
-                    el.onclick = () => {
-                        selectChapter(c);
-                    };
-                    grid.appendChild(el);
-                });
+                Object.keys(bibleData[currentBook])
+                    .sort((a, b) => +a - +b)
+                    .forEach((c) => {
+                        const el = document.createElement("div");
+                        el.className =
+                            "grid-item" +
+                            (c === currentChapter ? " active" : "");
+                        el.dataset.value = c;
+                        el.textContent = c;
+                        el.onclick = () => selectChapter(c);
+                        grid.appendChild(el);
+                    });
             }
 
             function buildVerseGrid() {
                 const grid = document.getElementById("verseGrid");
                 grid.innerHTML = "";
-                if (
-                    !bibleData[currentBook] ||
-                    !bibleData[currentBook][currentChapter]
-                )
-                    return;
-                const verses = Object.keys(
-                    bibleData[currentBook][currentChapter],
-                ).sort((a, b) => +a - +b);
-                verses.forEach((v) => {
-                    const el = document.createElement("div");
-                    el.className = "grid-item";
-                    el.dataset.value = v;
-                    el.textContent = v;
-                    el.onclick = () => {
-                        selectVerse(v);
-                    };
-                    grid.appendChild(el);
-                });
+                if (!bibleData[currentBook]?.[currentChapter]) return;
+                Object.keys(bibleData[currentBook][currentChapter])
+                    .sort((a, b) => +a - +b)
+                    .forEach((v) => {
+                        const el = document.createElement("div");
+                        el.className = "grid-item";
+                        el.dataset.value = v;
+                        el.textContent = v;
+                        el.onclick = () => selectVerse(v);
+                        grid.appendChild(el);
+                    });
             }
 
             const VERSIONS = [
@@ -986,16 +1402,14 @@
                         (currentVersion === v.file ? " active" : "");
                     el.dataset.value = v.file;
                     el.textContent = v.label;
-                    el.onclick = () => {
-                        selectVersion(v.file, v.label);
-                    };
+                    el.onclick = () => selectVersion(v.file, v.label);
                     grid.appendChild(el);
                 });
             }
 
             function selectVersion(file, label) {
-                document.getElementById("versionLabel").textContent = label;
-                closeAllPanels();
+                document.getElementById("versionLabelNav").textContent = label;
+                closeVersionPanel(false);
                 loadBibleData(file);
             }
 
@@ -1007,28 +1421,26 @@
                 document
                     .querySelectorAll(`#${type}Grid .grid-item`)
                     .forEach((el) => {
-                        const match = el.dataset.value
-                            .toLowerCase()
-                            .includes(query);
-                        el.classList.toggle("hidden", !match);
+                        el.classList.toggle(
+                            "hidden",
+                            !el.dataset.value.toLowerCase().includes(query),
+                        );
                     });
-                // show/hide testament labels based on whether any books in that group are visible
                 if (type === "book") {
                     const grid = document.getElementById("bookGrid");
-                    const labels = grid.querySelectorAll(".testament-label");
-                    labels.forEach((label) => {
-                        const testament = label.classList.contains(
-                            "new-testament",
-                        )
-                            ? "nt"
-                            : "ot";
-                        const hasVisible = Array.from(
-                            grid.querySelectorAll(
-                                `.grid-item[data-testament="${testament}"]`,
-                            ),
-                        ).some((el) => !el.classList.contains("hidden"));
-                        label.style.display = hasVisible ? "" : "none";
-                    });
+                    grid.querySelectorAll(".testament-label").forEach(
+                        (label) => {
+                            const t = label.classList.contains("new-testament")
+                                ? "nt"
+                                : "ot";
+                            const hasVisible = Array.from(
+                                grid.querySelectorAll(
+                                    `.grid-item[data-testament="${t}"]`,
+                                ),
+                            ).some((el) => !el.classList.contains("hidden"));
+                            label.style.display = hasVisible ? "" : "none";
+                        },
+                    );
                 }
             }
 
@@ -1053,7 +1465,7 @@
                 document.getElementById("chapterLabel").textContent = "Ch. 1";
                 document.getElementById("verseLabel").textContent = "Verse";
                 syncVersionLabel();
-                closeAllPanels();
+                closeSubPanels(false);
                 buildChapterGrid();
                 buildVerseGrid();
                 renderChapter(b, "1");
@@ -1066,7 +1478,7 @@
                     "Ch. " + c;
                 document.getElementById("verseLabel").textContent = "Verse";
                 syncVersionLabel();
-                closeAllPanels();
+                closeSubPanels(false);
                 buildVerseGrid();
                 renderChapter(currentBook, c);
             }
@@ -1084,7 +1496,6 @@
                     if (!response.ok) throw new Error("File not found");
                     bibleData = await response.json();
                     bookNames = Object.keys(bibleData);
-                    document.getElementById("versionSelect").value = filename;
                     currentVersion = filename;
                     localStorage.setItem("bible-version", filename);
                     const targetBook =
@@ -1092,7 +1503,8 @@
                             ? currentBook
                             : bookNames[0];
                     const targetChap =
-                        currentChapter && bibleData[targetBook][currentChapter]
+                        currentChapter &&
+                        bibleData[targetBook]?.[currentChapter]
                             ? currentChapter
                             : "1";
                     currentBook = targetBook;
@@ -1109,16 +1521,12 @@
                 }
             }
 
-            function changeVersion() {
-                const filename = document.getElementById("versionSelect").value;
-                loadBibleData(filename);
-            }
-
             function syncVersionLabel() {
                 const v = VERSIONS.find((v) => v.file === currentVersion);
-                if (v)
-                    document.getElementById("versionLabel").textContent =
+                if (v) {
+                    document.getElementById("versionLabelNav").textContent =
                         v.label;
+                }
             }
 
             function syncLabels() {
@@ -1127,13 +1535,21 @@
                 document.getElementById("chapterLabel").textContent =
                     currentChapter ? "Ch. " + currentChapter : "Chapter";
                 document.getElementById("verseLabel").textContent = "Verse";
+                const ref =
+                    currentBook && currentChapter
+                        ? `${currentBook} ✦ ${currentChapter}`
+                        : "";
+                document.getElementById("navigatorCurrentRef").textContent =
+                    ref;
+                document.getElementById("navigatorBtnLabel").textContent =
+                    ref || "Control Panel";
                 syncVersionLabel();
                 markActiveInGrid("bookGrid", currentBook);
                 markActiveInGrid("chapterGrid", currentChapter);
             }
 
             function renderChapter(book, chapter, versesToHighlight = []) {
-                if (!bibleData[book] || !bibleData[book][chapter]) return;
+                if (!bibleData[book]?.[chapter]) return;
                 currentBook = book;
                 currentChapter = chapter;
                 localStorage.setItem("bible-book", book);
@@ -1142,7 +1558,7 @@
                 updateNavButtons();
 
                 const container = document.getElementById("reader-content");
-                container.innerHTML = `<h2>${book} ✦ ${chapter}</h2>`;
+                container.innerHTML = ""; // ← FIX: clear previous content before rendering
 
                 const verses = bibleData[book][chapter];
                 for (let v in verses) {
@@ -1155,11 +1571,11 @@
 
                 if (versesToHighlight.length > 0) {
                     setTimeout(() => {
-                        const firstVerseEl = document.getElementById(
+                        const first = document.getElementById(
                             `v${versesToHighlight[0]}`,
                         );
-                        if (firstVerseEl)
-                            firstVerseEl.scrollIntoView({
+                        if (first)
+                            first.scrollIntoView({
                                 behavior: "smooth",
                                 block: "start",
                             });
@@ -1213,20 +1629,13 @@
                 const pb = document.getElementById("prevBtn");
                 const nb = document.getElementById("nextBtn");
                 pb.disabled = !prevTarget;
-                pb.innerHTML = prevTarget
-                    ? `&larr; ${prevTarget.book} ${prevTarget.chapter}`
-                    : "&larr; Start";
+                pb.textContent = "←";
                 nb.disabled = !nextTarget;
-                nb.innerHTML = nextTarget
-                    ? `${nextTarget.book} ${nextTarget.chapter} &rarr;`
-                    : "End &rarr;";
+                nb.textContent = "→";
             }
 
             /* ── Search ─────────────────────────────────────────── */
-            function handleSearch() {
-                const query = document
-                    .getElementById("searchInput")
-                    .value.trim();
+            function doSearch(query) {
                 const regex =
                     /^(\d?\s*[a-zA-Z\s]+?)(?:\s+(\d+)(?:\s*:\s*(\d+)(?:\s*-\s*(\d+))?)?)?$/i;
                 const match = query.match(regex);
@@ -1238,14 +1647,21 @@
                 const searchChapter = match[2] || "1";
                 let highlightVerses = [];
                 if (match[3]) {
-                    const start = parseInt(match[3]);
-                    const end = match[4] ? parseInt(match[4]) : start;
+                    const start = parseInt(match[3]),
+                        end = match[4] ? parseInt(match[4]) : start;
                     for (let i = start; i <= end; i++)
                         highlightVerses.push(i.toString());
                 }
+                closeAllPanels();
                 renderChapter(actualBook, searchChapter, highlightVerses);
             }
 
+            function handleSearch() {
+                doSearch(document.getElementById("searchInput").value.trim());
+            }
+            function handleEnter(e) {
+                if (e.key === "Enter") handleSearch();
+            }
             function goToPrev() {
                 if (prevTarget)
                     renderChapter(prevTarget.book, prevTarget.chapter);
@@ -1253,9 +1669,6 @@
             function goToNext() {
                 if (nextTarget)
                     renderChapter(nextTarget.book, nextTarget.chapter);
-            }
-            function handleEnter(e) {
-                if (e.key === "Enter") handleSearch();
             }
 
             /* ── Font / Theme ───────────────────────────────────── */
@@ -1269,17 +1682,47 @@
             }
 
             function toggleTheme() {
+                const btn = document.getElementById("themeBtn");
+                const ripple = document.getElementById("theme-ripple");
+                const rect = btn.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2,
+                    cy = rect.top + rect.height / 2;
+                const maxDist = Math.max(
+                    Math.hypot(cx, cy),
+                    Math.hypot(window.innerWidth - cx, cy),
+                    Math.hypot(cx, window.innerHeight - cy),
+                    Math.hypot(window.innerWidth - cx, window.innerHeight - cy),
+                );
+                const diameter = maxDist * 2;
                 const isDark =
                     document.documentElement.classList.toggle("dark-mode");
                 localStorage.setItem("bible-theme", isDark ? "dark" : "light");
-                document.getElementById("themeBtn").innerText = isDark
-                    ? "☀"
-                    : "☽";
+                btn.innerText = isDark ? "☀" : "☽";
+                ripple.style.background = isDark
+                    ? "radial-gradient(circle, rgba(9,7,15,0.92) 0%, rgba(9,7,15,0) 70%)"
+                    : "radial-gradient(circle, rgba(245,240,232,0.92) 0%, rgba(245,240,232,0) 70%)";
+                ripple.style.width = diameter + "px";
+                ripple.style.height = diameter + "px";
+                ripple.style.left = cx - diameter / 2 + "px";
+                ripple.style.top = cy - diameter / 2 + "px";
+                ripple.classList.remove("expanding");
+                void ripple.offsetWidth;
+                ripple.classList.add("expanding");
+                btn.classList.remove("flash");
+                void btn.offsetWidth;
+                btn.classList.add("flash");
+                btn.addEventListener(
+                    "animationend",
+                    () => btn.classList.remove("flash"),
+                    { once: true },
+                );
             }
 
-            /* ── Close panels on Escape ─────────────────────────── */
+            /* ── Keyboard ───────────────────────────────────────── */
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") closeAllPanels();
+                if (e.key === "ArrowLeft" && !navigatorOpen) goToPrev();
+                if (e.key === "ArrowRight" && !navigatorOpen) goToNext();
             });
 
             /* ── Init ───────────────────────────────────────────── */
