@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Bible Reader</title>
+        <title>Catholic Bible</title>
         <link
             href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
             rel="stylesheet"
@@ -580,7 +580,7 @@
                     Object.keys(bibleData[b])
                         .sort((a, b) => a - b)
                         .forEach((c) =>
-                            cs.options.add(new Option(`Ch ${c}`, c)),
+                            cs.options.add(new Option(`Chapter ${c}`, c)),
                         );
                 }
                 updateVerseSelect();
@@ -595,7 +595,7 @@
                     Object.keys(bibleData[b][c])
                         .sort((a, b) => a - b)
                         .forEach((v) =>
-                            vs.options.add(new Option(`Ver ${v}`, v)),
+                            vs.options.add(new Option(`Verse ${v}`, v)),
                         );
                 }
             }
